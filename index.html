@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tanaka OS 2.0 - Deep System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#000;display:flex;justify-content:center;height:100vh;overflow:hidden}
+#phone{width:100%;max-width:430px;height:100dvh;background:#020617;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;padding:12px 18px;font-size:12px;font-weight:700;z-index:50}
+.screen{flex:1;overflow-y:auto;padding:0 16px 110px;display:none}
+.screen.active{display:block}
+.center{text-align:center;padding:40px 20px}
+h1.big{font-size:64px;font-weight:200} .swipe{background:#fff;color:#000;padding:14px;border-radius:99px;font-weight:800;margin-top:30px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px;text-align:center}
+.app{cursor:pointer}.icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 5px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.app span{font-size:11px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;margin:10px 0}
+.card p{font-size:13px;color:#94a3b8;margin-top:4px;line-height:1.5}
+input,textarea,select{width:100%;padding:12px;background:#020617;color:#fff;border:1px solid #334155;border-radius:12px;margin-top:8px}
+button.btn{width:100%;padding:12px;border:none;border-radius:12px;font-weight:800;margin-top:10px;cursor:pointer;background:#7c3aed;color:#fff}
+button.btn2{background:#1e293b;color:#fff;padding:8px 12px;border:none;border-radius:99px;font-size:12px;margin:4px 2px;cursor:pointer}
+.dock{position:absolute;bottom:12px;left:12px;right:12px;background:rgba(255,255,255,.12);backdrop-filter:blur(15px);padding:10px;border-radius:22px;display:flex;justify-content:space-around;z-index:40}
+.dock div{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer}
+.win{position:absolute;inset:0;background:#f1f5f9;color:#111;display:none;flex-direction:column;z-index:60}
+.win.open{display:flex}.win-head{background:#0f172a;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.win-head button{background:#fff;border:none;padding:6px 12px;border-radius:99px;font-weight:700}
+.win-body{flex:1;overflow-y:auto;padding:14px}
+.wcard{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;margin-bottom:10px}
+.wcard p{font-size:13px;color:#64748b}
+.msg{padding:10px;border-radius:12px;font-size:13px;margin:6px 0;max-width:85%}
+.msg.u{background:#7c3aed;color:#fff;margin-left:auto}.msg.a{background:#e2e8f0}
+.term{background:#000;color:#22c55e;padding:12px;border-radius:12px;font-family:monospace;font-size:12px;min-height:200px;white-space:pre-wrap;overflow-y:auto}
+.bar{height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-top:6px}.fill{height:100%;background:linear-gradient(90deg,#7c3aed,#ec4899);width:60%}
+.taskbar{position:absolute;top:36px;left:10px;right:10px;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);border-radius:14px;padding:10px;display:none;z-index:80}
+.toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:99px;font-weight:700;font-size:13px;z-index:99;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="phone">
+<div class="status"><span id="clock">12:09</span><span id="sysStat">5G • <span id="bat">87%</span> • <span id="ramTop">RAM 68%</span></span></div>
+
+<!-- LOCK -->
+<div id="lock" class="screen active">
+<div class="center">
+<p id="lockDate">Thu, 3 Dec • Nairobi</p>
+<h1 class="big" id="lockTime">12:09</h1>
+<p>Tanaka OS 2.0 • Deep Kernel v2.4 • Secure Boot ✅</p>
+<div class="card" style="text-align:left"><b>🔐 System Status</b><p>Kernel: Tanaka Kernel 2.4.1<br>Processes: <span id="procCount">14</span> running<br>Uptime: <span id="uptime">00:00:00</span><br>Security: Encrypted • FaceID Ready</p></div>
+<div class="swipe" onclick="unlock()">👆 SWIPE TO UNLOCK →</div>
+<p style="font-size:12px;margin-top:12px;opacity:.7">PIN: 1234 • Fingerprint: Tap & Hold</p>
+</div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen">
+<h2 id="greet">Hello Joseph 👋</h2>
+<p style="color:#94a3b8;font-size:13px">Tanaka OS 2.0 • Kernel Running • <span id="homeProc">14</span> Processes</p>
+<div class="card"><b>⚡ System Monitor (LIVE)</b><p>CPU: <span id="cpu">62%</span> • RAM: <span id="ram">68%</span> • Storage: <span id="stor">42GB / 256GB</span> • Temp: <span id="temp">34°C</span></p><div class="bar"><div class="fill" id="cpuBar"></div></div><button class="btn2" onclick="boost()">🚀 BOOST SYSTEM</button><button class="btn2" onclick="killAll()">🧹 Kill Background</button><button class="btn2" onclick="showTasks()">📊 Task Manager</button></div>
+<div class="card"><b>🤖 Tanaka AI</b><p id="aiPreview">Ask me anything... I remember you.</p><button class="btn2" onclick="openApp('ai')">Open Tanaka AI →</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><h3>All Apps • <span id="appCount">18</span></h3><button class="btn2" onclick="openApp('store')">+ App Store</button></div>
+<div class="grid" id="appsGrid"></div>
+<div class="card"><b>📁 Recent Files</b><div id="recentFiles"></div></div>
+</div>
+
+<div class="dock">
+<div style="background:#22c55e" onclick="openApp('phone')">📞</div>
+<div style="background:#2563eb" onclick="openApp('messages')">💬</div>
+<div style="background:#7c3aed" onclick="openApp('ai')">🤖</div>
+<div style="background:#f59e0b" onclick="openApp('camera')">📷</div>
+<div style="background:#ec4899" onclick="openApp('settings')">⚙️</div>
+</div>
+
+<!-- TASK MANAGER -->
+<div id="taskbar" class="taskbar"><b>📊 Task Manager - Running Processes</b><div id="taskList" style="font-size:12px;margin-top:8px;line-height:1.8"></div><button onclick="document.getElementById('taskbar').style.display='none'" style="background:#fff;border:none;padding:6px 12px;border-radius:99px;margin-top:8px">Close</button></div>
+
+<!-- APP WINDOW -->
+<div id="win" class="win"><div class="win-head"><b id="winTitle">App</b><button onclick="closeApp()">✕ Close</button></div><div class="win-body" id="winBody"></div></div>
+<div id="toast" class="toast"></div>
+</div>
+
+<script>
+// ===== TANAKA KERNEL 2.0 =====
+let KERNEL = {
+  version:"2.4.1", uptime:0, processes:[
+    {name:"tanaka-kernel",cpu:12,mem:"240MB"},{name:"system-ui",cpu:8,mem:"120MB"},{name:"tanaka-ai",cpu:18,mem:"890MB"},{name:"5g-radio",cpu:5,mem:"80MB"},{name:"camera-service",cpu:2,mem:"60MB"},{name:"file-manager",cpu:3,mem:"45MB"},{name:"bluetooth",cpu:1,mem:"20MB"},{name:"wifi-daemon",cpu:2,mem:"30MB"}
+  ],
+  files: JSON.parse(localStorage.getItem('tanaka_files')||'[{"name":"CV.pdf","size":"2MB","type":"📄"},{"name":"UoN Notes.zip","size":"45MB","type":"📦"},{"name":"My Song.mp3","size":"4MB","type":"🎵"}]'),
+  messages: JSON.parse(localStorage.getItem('tanaka_msgs')||'[{"from":"Mum ❤️","text":"Umekula? Come home early."},{"from":"Safaricom","text":"Bundle 80% used"}]'),
+  chats: JSON.parse(localStorage.getItem('tanaka_ai_chats')||'[]'),
+  installed: JSON.parse(localStorage.getItem('tanaka_apps')||'[]'),
+  user: JSON.parse(localStorage.getItem('tanaka_user')||'{"name":"Joseph","wallpaper":"purple","dark":true}')
+};
+function save(){ localStorage.setItem('tanaka_files',JSON.stringify(KERNEL.files)); localStorage.setItem('tanaka_msgs',JSON.stringify(KERNEL.messages)); localStorage.setItem('tanaka_ai_chats',JSON.stringify(KERNEL.chats)); localStorage.setItem('tanaka_apps',JSON.stringify(KERNEL.installed)); localStorage.setItem('tanaka_user',JSON.stringify(KERNEL.user)); }
+let baseApps=[
+{id:'ai',name:'Tanaka AI',icon:'🤖',color:'#7c3aed'},{id:'files',name:'Files',icon:'📁',color:'#f97316'},{id:'terminal',name:'Terminal',icon:'💻',color:'#111827'},{id:'store',name:'App Store',icon:'🛍️',color:'#2563eb'},{id:'settings',name:'Settings',icon:'⚙️',color:'#64748b'},{id:'camera',name:'Camera',icon:'📷',color:'#06b6d4'},{id:'gallery',name:'Gallery',icon:'🖼️',color:'#8b5cf6'},{id:'messages',name:'Messages',icon:'💬',color:'#2563eb'},{id:'phone',name:'Phone',icon:'📞',color:'#22c55e'},{id:'music',name:'Music',icon:'🎵',color:'#ec4899'},{id:'calc',name:'Calculator',icon:'🧮',color:'#0f172a'},{id:'notes',name:'Notes',icon:'📝',color:'#eab308'},{id:'browser',name:'Browser',icon:'🌐',color:'#0ea5e9'},{id:'pay',name:'Tanaka Pay',icon:'💸',color:'#22c55e'},{id:'scam',name:'Scam Shield',icon:'🛡️',color:'#ef4444'},{id:'learn',name:'Learn',icon:'🎓',color:'#f59e0b'},{id:'weather',name:'Weather',icon:'🌤️',color:'#0ea5e9'},{id:'health',name:'Health',icon:'❤️',color:'#ef4444'},
+];
+function renderApps(){
+  let g=document.getElementById('appsGrid'); g.innerHTML='';
+  [...baseApps, ...KERNEL.installed].forEach(a=>{
+    let d=document.createElement('div'); d.className='app'; d.onclick=()=>openApp(a.id);
+    d.innerHTML=`<div class="icon" style="background:${a.color}">${a.icon}</div><span>${a.name}</span>`; g.appendChild(d);
+  });
+  document.getElementById('appCount').innerText=baseApps.length+KERNEL.installed.length;
+  let rf=document.getElementById('recentFiles'); rf.innerHTML=KERNEL.files.slice(-3).map(f=>`<p>${f.type} ${f.name} • ${f.size}</p>`).join('');
+}
+renderApps();
+function toast(m){ let t=document.getElementById('toast'); t.innerText=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2600); }
+function unlock(){ document.getElementById('lock').classList.remove('active'); document.getElementById('home').classList.add('active'); toast('✅ Welcome '+KERNEL.user.name+' • Tanaka Kernel Loaded'); }
+function closeApp(){ document.getElementById('win').classList.remove('open'); }
+function showTasks(){ let tb=document.getElementById('taskbar'); tb.style.display='block'; document.getElementById('taskList').innerHTML=KERNEL.processes.map(p=>`⚙️ ${p.name} — CPU ${p.cpu}% • ${p.mem} <button onclick="killProc('${p.name}')" style="background:#ef4444;color:#fff;border:none;padding:2px 8px;border-radius:99px">Kill</button>`).join('<br>'); }
+function killProc(n){ KERNEL.processes=KERNEL.processes.filter(p=>p.name!==n); showTasks(); toast('Killed '+n); }
+function killAll(){ KERNEL.processes=KERNEL.processes.slice(0,3); toast('🧹 Killed background apps • RAM Freed'); }
+function boost(){ document.getElementById('cpu').innerText='98%'; document.getElementById('cpuBar').style.width='98%'; toast('🚀 BOOSTED: CPU 98% • 3.2x Faster'); setTimeout(()=>document.getElementById('cpu').innerText='62%',2000); }
+
+// ===== APPS =====
+function openApp(id){
+  let w=document.getElementById('win'); w.classList.add('open');
+  let t=document.getElementById('winTitle'); let b=document.getElementById('winBody');
+  if(id=='ai'){ t.innerText='🤖 Tanaka AI 2.0 • Memory ON'; b.innerHTML=`<div style="max-height:300px;overflow-y:auto" id="aiChat">${KERNEL.chats.map(c=>`<div class="msg ${c.who}">${c.text}</div>`).join('')||'<div class="msg a">Hello '+KERNEL.user.name+'! I remember everything. Ask me.</div>'}</div><input id="aiIn" placeholder="Ask Tanaka AI..."><button class="btn" onclick="askAI()">SEND →</button><button class="btn2" onclick="clearAI()">🗑️ Clear Memory</button><p style="font-size:12px;color:#64748b;margin-top:8px">Tanaka AI remembers ${KERNEL.chats.length} messages. It never forgets.</p>`; }
+  else if(id=='files'){ t.innerText='📁 File System • /storage/tanaka'; b.innerHTML=`<input id="fileName" placeholder="New file name..."><button class="btn" onclick="createFile()">+ CREATE FILE</button><div id="fileList">${KERNEL.files.map((f,i)=>`<div class="wcard"><b>${f.type} ${f.name}</b><p>${f.size} • /storage/tanaka/${f.name}</p><button onclick="delFile(${i})" style="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:99px">Delete</button> <button onclick="toast('📂 Opening '+''+'${f.name}')" style="background:#111;color:#fff;border:none;padding:6px 10px;border-radius:99px">Open</button></div>`).join('')}</div>`; }
+  else if(id=='terminal'){ t.innerText='💻 Tanaka Terminal • Kernel 2.4.1'; b.innerHTML=`<div class="term" id="term">tanaka@os:~$ Tanaka Kernel 2.4.1 loaded\ntanaka@os:~$ Type 'help' to see commands\n</div><input id="termIn" placeholder="Type command: help, ls, ps, whoami, clear" onkeypress="if(event.key==='Enter')runTerm()">`; }
+  else if(id=='store'){ t.innerText='🛍️ Tanaka App Store'; b.innerHTML=`<div class="wcard"><b>🎮 Temple Run Clone</b><p>Games • 45MB • ⭐ 4.8</p><button class="btn" onclick="installApp('Temple Run','🎮','#ef4444')">INSTALL</button></div><div class="wcard"><b>📸 TikTok Clone</b><p>Social • 120MB • ⭐ 4.9</p><button class="btn" onclick="installApp('TikTok Clone','🎵','#111')">INSTALL</button></div><div class="wcard"><b>💰 Crypto Wallet</b><p>Finance • 30MB • ⭐ 4.7</p><button class="btn" onclick="installApp('Crypto Wallet','₿','#f59e0b')">INSTALL</button></div><div class="wcard"><b>📚 Bible App</b><p>Books • 25MB • ⭐ 5.0</p><button class="btn" onclick="installApp('Bible','📖','#22c55e')">INSTALL</button></div><p style="font-size:12px;color:#64748b">Installed: ${KERNEL.installed.length} apps</p>`; }
+  else if(id=='notes'){ t.innerText='📝 Notes • Auto-Save'; b.innerHTML=`<textarea id="noteTxt" rows="8" placeholder="Write your notes... They auto-save!">${localStorage.getItem('tanaka_note')||''}</textarea><button class="btn" onclick="saveNote()">💾 SAVE NOTE</button><p style="font-size:12px;color:#64748b">Saved to /storage/tanaka/notes.txt</p>`; }
+  else if(id=='camera'){ t.innerText='📷 Camera • Real Hardware'; b.innerHTML=`<video id="cam" autoplay playsinline style="width:100%;border-radius:12px;background:#000;height:220px"></video><button class="btn" onclick="startCam()">📷 OPEN REAL CAMERA</button><button class="btn2" onclick="toast('📸 Photo Saved to Gallery!')">📸 CAPTURE</button><p style="font-size:12px;color:#64748b">Uses your real phone camera via browser API</p>`; }
+  else if(id=='messages'){ t.innerText='💬 Messages'; b.innerHTML=`<div id="msgList">${KERNEL.messages.map(m=>`<div class="wcard"><b>${m.from}</b><p>${m.text}</p></div>`).join('')}</div><input id="msgIn" placeholder="Type message..."><button class="btn" onclick="sendMsg()">SEND →</button>`; }
+  else if(id=='settings'){ t.innerText='⚙️ Settings • System Control'; b.innerHTML=`<div class="wcard"><b>👤 Your Name</b><input id="setName" value="${KERNEL.user.name}"><button class="btn" onclick="saveUser()">SAVE NAME</button></div><div class="wcard"><b>🎨 Wallpaper</b><p>Current: ${KERNEL.user.wallpaper}</p><button class="btn2" onclick="changeWall('purple')">💜 Purple</button><button class="btn2" onclick="changeWall('blue')">💙 Blue</button><button class="btn2" onclick="changeWall('black')">🖤 Black</button></div><div class="wcard"><b>ℹ️ About</b><p>Tanaka OS 2.0<br>Kernel 2.4.1 • 18 Apps • 256GB<br>Developer: ${KERNEL.user.name} • Nairobi</p></div><button class="btn" onclick="factoryReset()">⚠️ FACTORY RESET</button>`; }
+  else if(id=='browser'){ t.innerText='🌐 Tanaka Browser'; b.innerHTML=`<input id="urlIn" placeholder="Search or type URL..."><button class="btn" onclick="browse()">🔍 SEARCH</button><div id="browseRes"></div><div class="wcard"><b>🔥 Trending in Kenya</b><p>• Harambee Stars Win<br>• M-Pesa New Update<br>• UoN Exam Results Out</p></div>`; }
+  else if(id=='pay'){ t.innerText='💸 Tanaka Pay'; b.innerHTML=`<div class="wcard"><b>Balance</b><p style="font-size:22px;color:#111"><b>KES ${localStorage.getItem('tanaka_balance')||12450}</b></p></div><input id="payPhone" placeholder="Phone 0712..."><input id="payAmt" placeholder="Amount KES"><button class="btn" style="background:#22c55e" onclick="sendPay()">SEND MONEY →</button><div id="payRes"></div>`; }
+  else if(id=='scam'){ t.innerText='🛡️ Scam Shield AI'; b.innerHTML=`<div class="wcard"><b>Paste Message</b><textarea id="scamIn" placeholder="You won $5000..."></textarea><button class="btn" style="background:#ef4444" onclick="checkScam()">🔍 ANALYZE WITH AI</button><div id="scamRes"></div></div>`; }
+  else if(id=='calc'){ t.innerText='🧮 Calculator • History'; b.innerHTML=`<input id="calcIn" placeholder="e.g. 5000*12"><button class="btn" onclick="doCalc()">= CALCULATE</button><div id="calcRes"></div><div class="wcard"><b>History</b><p id="calcHist">${localStorage.getItem('tanaka_calc')||'No history yet'}</p></div>`; }
+  else if(id=='music'){ t.innerText='🎵 Music Player'; b.innerHTML=`<div class="wcard" style="text-align:center"><div style="font-size:50px">🎵</div><b id="songName">Bien - Inauma</b><p>▶️ Playing • 5G</p><button class="btn" onclick="nextSong()">⏭️ NEXT SONG</button><button class="btn2" onclick="toast('⏸️ Paused')">⏸️ Pause</button></div>`; }
+  else if(id=='phone'){ t.innerText='📞 Phone • Call Log'; b.innerHTML=`<div class="wcard"><b>Recent</b><p>Mum - 2 min ago • Missed<br>Kevin - Yesterday • 5 min</p></div><input placeholder="Dial..."><button class="btn" style="background:#22c55e" onclick="toast('📞 Calling...')">📞 CALL</button>`; }
+  else if(id=='gallery'){ t.innerText='🖼️ Gallery'; b.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400" style="width:100%;border-radius:10px"><img src="https://images.unsplash.com/photo-1523805009345-7448845a9e53?w=400" style="width:100%;border-radius:10px"><img src="https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?w=400" style="width:100%;border-radius:10px"><img src="https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=400" style="width:100%;border-radius:10px"></div>`; }
+  else if(id=='learn'){ t.innerText='🎓 Tanaka Learn'; b.innerHTML=`<div class="wcard"><b>Mathematics 101</b><p>Algebra, Calculus, Statistics</p><button class="btn" onclick="toast('📚 Opening Lesson...')">OPEN →</button></div><div class="wcard"><b>Computer Science</b><p>HTML, Python, AI Models</p><button class="btn" onclick="toast('💻 Opening CS...')">OPEN →</button></div>`; }
+  else if(id=='weather'){ t.innerText='🌤️ Weather • Nairobi'; b.innerHTML=`<div class="wcard" style="text-align:center"><div style="font-size:50px">☀️</div><b style="font-size:28px">24°C</b><p>Nairobi • Sunny • Humidity 45% • Wind 12km/h</p></div>`; }
+  else if(id=='health'){ t.innerText='❤️ Health'; b.innerHTML=`<div class="wcard"><b>Steps Today</b><p style="font-size:22px"><b>6,542 steps</b></p></div><div class="wcard"><b>Heart Rate</b><p>72 BPM • Normal</p></div><div class="wcard"><b>Sleep</b><p>7h 12m • Good</p></div>`; }
+  else { t.innerText=aName(id); b.innerHTML=`<div class="wcard"><b>${aName(id)}</b><p>App installed from Tanaka App Store. Version 1.0. Running on Tanaka Kernel.</p><button class="btn" onclick="toast('✅ ${aName(id)} is running!')">LAUNCH APP</button></div>`; }
+}
+function aName(id){ let f=[...baseApps,...KERNEL.installed].find(a=>a.id==id); return f?f.name:id; }
+function askAI(){ let inp=document.getElementById('aiIn'); let q=inp.value.trim(); if(!q) return; KERNEL.chats.push({who:'u',text:q}); let ans=tanakaBrain(q); KERNEL.chats.push({who:'a',text:ans}); save(); let c=document.getElementById('aiChat'); c.innerHTML+=`<div class="msg u">${q}</div><div class="msg a">${ans}</div>`; c.scrollTop=9999; inp.value=''; document.getElementById('aiPreview').innerText=ans.replace(/<[^>]*>/g,'').slice(0,50)+'...'; }
+function tanakaBrain(raw){ let q=raw.toLowerCase(); if(q.includes('my name')||q.includes('who am i')) return `Your name is <b>${KERNEL.user.name}</b>, creator of Tanaka OS! I remember you. You have ${KERNEL.chats.length} chats with me.`; if(q.includes('hello')||q.includes('hi')) return `Hello ${KERNEL.user.name}! 👋 Tanaka AI here. I remember you. What should we build today?`; if(q.includes('scam')||q.includes('scholarship')) return `⚠️ SCAM CHECK: Real scholarships NEVER ask for M-Pesa fee or OTP. If it asks to pay, it's 99% SCAM.`; if(q.includes('money')) return `💰 3 ways: 1) Freelance on Fiverr 2) Tutoring 3) TikTok content. Start small!`; if(q.includes('joke')) return `😂 Why did phone go to school? To be SMART-phone!`; if(/[\d\+\-\*\/]/.test(q)&&/[\+\-\*\/]/.test(q)){ try{ let e=q.replace(/[^0-9\+\-\*\/\.\(\) ]/g,''); return `🧮 ${e} = <b>${eval(e)}</b>`; }catch(e){} } return `Tanaka understands: "<b>${raw}</b>". As ${KERNEL.user.name}'s AI, I say: Break it into small steps, start today. I saved this chat - I won't forget!`; }
+function clearAI(){ KERNEL.chats=[]; save(); toast('🗑️ AI Memory Cleared'); openApp('ai'); }
+function createFile(){ let n=document.getElementById('fileName').value.trim(); if(!n) return toast('Type file name'); KERNEL.files.push({name:n,size:(Math.floor(Math.random()*10)+1)+'MB',type:'📄'}); save(); renderApps(); openApp('files'); toast('✅ File Created: '+n); }
+function delFile(i){ KERNEL.files.splice(i,1); save(); renderApps(); openApp('files'); }
+function installApp(name,icon,color){ let id=name.toLowerCase().replace(/ /g,'-'); if(KERNEL.installed.find(a=>a.id==id)) return toast('Already installed'); KERNEL.installed.push({id,name,icon,color}); save(); renderApps(); toast('✅ Installed '+name); }
+function saveNote(){ localStorage.setItem('tanaka_note',document.getElementById('noteTxt').value); toast('💾 Note Saved!'); }
+async function startCam(){ try{ let s=await navigator.mediaDevices.getUserMedia({video:true}); document.getElementById('cam').srcObject=s; toast('📷 Camera ON'); }catch(e){ toast('❌ Camera blocked - Allow permission'); } }
+function sendMsg(){ let v=document.getElementById('msgIn').value.trim(); if(!v) return; KERNEL.messages.push({from:'You',text:v}); save(); openApp('messages'); toast('✅ Sent'); }
+function saveUser(){ KERNEL.user.name=document.getElementById('setName').value||'Joseph'; save(); document.getElementById('greet').innerText='Hello '+KERNEL.user.name+' 👋'; toast('✅ Name Saved: '+KERNEL.user.name); }
+function changeWall(w){ KERNEL.user.wallpaper=w; save(); toast('🎨 Wallpaper: '+w); }
+function factoryReset(){ if(confirm('Reset Tanaka OS? All files deleted!')){ localStorage.clear(); location.reload(); } }
+function browse(){ let q=document.getElementById('urlIn').value; document.getElementById('browseRes').innerHTML=`<div class="wcard"><b>Results for "${q}"</b><p>• ${q} - Wikipedia<br>• ${q} - News in Kenya<br>• ${q} - YouTube Video</p></div>`; }
+function sendPay(){ let amt=parseInt(document.getElementById('payAmt').value)||0; let bal=parseInt(localStorage.getItem('tanaka_balance')||12450); if(amt>bal) return toast('❌ Not enough balance'); bal-=amt; localStorage.setItem('tanaka_balance',bal); document.getElementById('payRes').innerHTML=`<div class="wcard" style="background:#dcfce7"><b>✅ Sent KES ${amt}</b><p>To ${document.getElementById('payPhone').value} • New Balance: KES ${bal}</p></div>`; }
+function checkScam(){ let t=document.getElementById('scamIn').value.toLowerCase(); let score=(t.includes('won')||t.includes('pay')||t.includes('fee')||t.includes('otp'))?98:12; document.getElementById('scamRes').innerHTML=`<div class="wcard" style="background:${score>50?'#fee2e2':'#dcfce7'}"><b>${score>50?'🔴 '+score+'/100 SCAM':'🟢 '+score+'/100 SAFE'}</b><p>${score>50?'Do NOT send money!':'Looks safe'}</p></div>`; }
+function doCalc(){ try{ let v=eval(document.getElementById('calcIn').value); document.getElementById('calcRes').innerHTML=`<div class="wcard"><b>= ${v}</b></div>`; let h=(localStorage.getItem('tanaka_calc')||'')+'<br>'+document.getElementById('calcIn').value+' = '+v; localStorage.setItem('tanaka_calc',h); document.getElementById('calcHist').innerHTML=h; }catch(e){ toast('❌ Error'); } }
+let songs=['Bien - Inauma','Sauti Sol - Suzanna','Nyashinski - Mungu Pekee','Diamond - Komasava']; let si=0; function nextSong(){ si=(si+1)%songs.length; document.getElementById('songName').innerText=songs[si]; }
+function runTerm(){ let inp=document.getElementById('termIn'); let cmd=inp.value.trim().toLowerCase(); let term=document.getElementById('term'); let out=''; if(cmd=='help') out='Commands: help, ls, ps, whoami, neofetch, clear, echo [text]'; else if(cmd=='ls') out=KERNEL.files.map(f=>f.name).join('  '); else if(cmd=='ps') out=KERNEL.processes.map(p=>p.name).join('\n'); else if(cmd=='whoami') out=KERNEL.user.name+'@tanaka-os'; else if(cmd=='neofetch') out='Tanaka OS 2.0\nKernel 2.4.1\nCPU: 12 Cores\nRAM: 16GB\nUser: '+KERNEL.user.name; else if(cmd=='clear') term.innerHTML='tanaka@os:~$ '; else if(cmd.startsWith('echo')) out=cmd.slice(5); else out='Command not found: '+cmd+' • Type help'; if(cmd!=='clear') term.innerHTML+=`\ntanaka@os:~$ ${cmd}\n${out}`; term.scrollTop=9999; inp.value=''; }
+
+// LIVE SYSTEM
+setInterval(()=>{ let n=new Date(); let h=String(n.getHours()).padStart(2,'0'); let m=String(n.getMinutes()).padStart(2,'0'); document.getElementById('clock').innerText=h+':'+m; document.getElementById('lockTime').innerText=h+':'+m; KERNEL.uptime++; let s=KERNEL.uptime%60, mi=Math.floor(KERNEL.uptime/60)%60, hr=Math.floor(KERNEL.uptime/3600); document.getElementById('uptime').innerText=`${String(hr).padStart(2,'0')}:${String(mi).padStart(2,'0')}:${String(s).padStart(2,'0')}`; document.getElementById('cpu').innerText=(55+Math.floor(Math.random()*20))+'%'; document.getElementById('ram').innerText=(60+Math.floor(Math.random()*15))+'%'; document.getElementById('temp').innerText=(32+Math.floor(Math.random()*6))+'°C'; document.getElementById('procCount').innerText=KERNEL.processes.length; document.getElementById('homeProc').innerText=KERNEL.processes.length; },1000);
+document.getElementById('greet').innerText='Hello '+KERNEL.user.name+' 👋';
+</script>
+</body>
+  </html>
