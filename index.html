@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tanaka OS 2.5 - Furnished</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#000;display:flex;justify-content:center;height:100vh;overflow:hidden}
+#phone{width:100%;max-width:430px;height:100dvh;position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,#1e1b4b 0%,#7c3aed 28%,#ec4899 58%,#0f172a 100%);display:flex;flex-direction:column}
+#phone::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800') center/cover;opacity:.35;z-index:0}
+.status,.screen,.dock{position:relative;z-index:2}
+.status{display:flex;justify-content:space-between;padding:14px 22px 4px;font-size:13px;font-weight:700}
+.status small{font-weight:500;opacity:.9}
+.screen{flex:1;overflow-y:auto;padding:10px 16px 110px;display:none}
+.screen.active{display:block}
+/* LOCK FURNISHED */
+.lock-top{text-align:center;margin-top:30px}
+.lock-top small{letter-spacing:2px;text-transform:uppercase;opacity:.9;font-size:11px}
+.lock-top h1{font-size:82px;font-weight:100;line-height:1;letter-spacing:-2px;text-shadow:0 10px 30px rgba(0,0,0,.5)}
+.weather-pill{display:inline-flex;gap:8px;background:rgba(255,255,255,.22);backdrop-filter:blur(15px);border:1px solid rgba(255,255,255,.3);padding:8px 14px;border-radius:99px;font-size:12px;margin-top:12px}
+.notif-stack{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.notif{background:rgba(255,255,255,.92);color:#111;padding:12px 14px;border-radius:18px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 10px 25px rgba(0,0,0,.3)}
+.notif b{font-size:13px}.notif p{font-size:12px;color:#64748b}
+.notif .ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.unlock{margin-top:24px;background:#fff;color:#000;text-align:center;padding:16px;border-radius:99px;font-weight:800;cursor:pointer;box-shadow:0 10px 25px rgba(0,0,0,.4)}
+/* HOME FURNISHED */
+.date-row{display:flex;justify-content:space-between;align-items:end;margin:6px 2px 12px}
+.date-row h2{font-size:27px;line-height:1.1;text-shadow:0 4px 15px rgba(0,0,0,.4)}
+.date-row p{font-size:12px;opacity:.9}
+.hero{background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.08));backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.35);border-radius:24px;padding:16px;display:flex;gap:12px;align-items:center}
+.hero .ai-orb{width:58px;height:58px;border-radius:50%;background:conic-gradient(#f59e0b,#ec4899,#7c3aed,#06b6d4,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:28px;animation:spin 6s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero b{font-size:16px}.hero p{font-size:12px;opacity:.9;line-height:1.4}
+.widget-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.widget{border-radius:22px;padding:14px;backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.25);min-height:110px;position:relative;overflow:hidden}
+.widget span{font-size:11px;letter-spacing:.5px;opacity:.9}
+.widget b{font-size:22px;display:block;margin:4px 0 2px}
+.widget p{font-size:11px;opacity:.9}
+.w1{background:linear-gradient(135deg,#06b6d4,#2563eb)} .w2{background:linear-gradient(135deg,#f59e0b,#ef4444)} .w3{background:linear-gradient(135deg,#22c55e,#0d9488)} .w4{background:linear-gradient(135deg,#7c3aed,#ec4899)}
+.wide{grid-column:span 2;display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.45);backdrop-filter:blur(20px)}
+.music-bar{display:flex;gap:10px;align-items:center;margin-top:12px;background:rgba(0,0,0,.45);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:12px}
+.music-bar img{width:46px;height:46px;border-radius:12px;object-fit:cover}
+.play{width:40px;height:40px;border-radius:50%;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
+.apps-label{display:flex;justify-content:space-between;margin:16px 4px 10px}
+.apps-label h3{font-size:16px}.apps-label span{font-size:12px;opacity:.8}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;text-align:center}
+.app{cursor:pointer}.app-icon{width:60px;height:60px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 6px;box-shadow:0 8px 20px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.3)}
+.app span{font-size:11px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.app .badge{position:absolute;top:-4px;right:8px;background:#ef4444;color:#fff;font-size:10px;padding:2px 6px;border-radius:99px}
+.app-wrap{position:relative}
+.dock{position:absolute;bottom:12px;left:14px;right:14px;background:rgba(255,255,255,.22);backdrop-filter:blur(25px);border:1px solid rgba(255,255,255,.35);border-radius:28px;padding:10px;display:flex;justify-content:space-around;z-index:10}
+.dock div{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer;box-shadow:0 6px 15px rgba(0,0,0,.3)}
+/* CONTROL CENTER */
+.cc{position:absolute;top:0;left:0;right:0;background:rgba(0,0,0,.75);backdrop-filter:blur(25px);padding:50px 16px 16px;z-index:30;display:none;border-radius:0 0 24px 24px}
+.cc.open{display:block}
+.cc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cc-item{background:rgba(255,255,255,.15);border-radius:16px;padding:12px;text-align:center;font-size:12px;cursor:pointer}
+.cc-item.on{background:#fff;color:#000;font-weight:700}
+.cc-item div{font-size:22px;margin-bottom:4px}
+/* APP WINDOW */
+.win{position:absolute;inset:0;background:#f8fafc;color:#111;display:none;flex-direction:column;z-index:60}
+.win.open{display:flex}.win-head{background:#0f172a;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.win-head button{background:#fff;border:none;padding:7px 14px;border-radius:99px;font-weight:700}
+.win-body{flex:1;overflow-y:auto;padding:14px}
+.wcard{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:10px}
+.wcard p{font-size:13px;color:#64748b}
+input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;margin-top:8px}
+button.btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;margin-top:10px;background:#7c3aed;color:#fff;cursor:pointer}
+.msg{padding:10px;border-radius:12px;font-size:13px;margin:6px 0;max-width:85%}
+.msg.u{background:#7c3aed;color:#fff;margin-left:auto}.msg.a{background:#e2e8f0}
+.toast{position:absolute;bottom:95px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:11px 18px;border-radius:99px;font-weight:700;font-size:13px;z-index:99;display:none;white-space:nowrap;box-shadow:0 10px 25px rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<div id="phone">
+<div class="status"><span id="clock">12:09</span><span onclick="toggleCC()" style="cursor:pointer">📶 5G • 🔋 <span id="bat">87%</span> • ▼</span></div>
+
+<!-- CONTROL CENTER -->
+<div id="cc" class="cc">
+<div style="display:flex;justify-content:space-between"><b>Control Center</b><span onclick="toggleCC()" style="cursor:pointer">✕</span></div>
+<div class="cc-grid" style="margin-top:12px">
+<div class="cc-item on" onclick="toggleCCItem(this)"><div>📶</div>5G<br>ON</div>
+<div class="cc-item on" onclick="toggleCCItem(this)"><div>📡</div>WiFi<br>ON</div>
+<div class="cc-item" onclick="toggleCCItem(this)"><div>🔦</div>Flash<br>OFF</div>
+<div class="cc-item on" onclick="toggleCCItem(this)"><div>🌙</div>Dark<br>ON</div>
+<div class="cc-item on" onclick="toggleCCItem(this)"><div>🔊</div>Sound</div>
+<div class="cc-item" onclick="toggleCCItem(this)"><div>✈️</div>Flight</div>
+<div class="cc-item on" onclick="toggleCCItem(this)"><div>🔵</div>Bluetooth</div>
+<div class="cc-item" onclick="toggleCCItem(this)"><div>🔒</div>Lock</div>
+</div>
+<div style="background:rgba(255,255,255,.15);border-radius:14px;padding:12px;margin-top:12px"><b>☀️ Brightness</b><input type="range" value="80" style="margin-top:8px"></div>
+</div>
+
+<!-- LOCK -->
+<div id="lock" class="screen active">
+<div class="lock-top"><small id="lockDate">Thursday, 3 December • Nairobi</small><h1 id="lockTime">12:09</h1><div class="weather-pill">☀️ 24°C Nairobi • Sunny • 5G Full Bars</div></div>
+<div class="notif-stack">
+<div class="notif"><div class="ico" style="background:#fee2e2">💬</div><div><b>Mum ❤️ • 2 min ago</b><p>Umekula? Come home early, I made pilau.</p></div></div>
+<div class="notif"><div class="ico" style="background:#dcfce7">💸</div><div><b>M-PESA • 12 min ago</b><p>Received KES 2,000 from Mum. Balance KES 12,450</p></div></div>
+<div class="notif"><div class="ico" style="background:#ddd6fe">🤖</div><div><b>Tanaka AI • Now</b><p>Good afternoon Joseph! I have 3 new ideas for you.</p></div></div>
+</div>
+<div class="unlock" onclick="unlock()">👆 SWIPE UP TO UNLOCK • PIN 1234</div>
+<div style="display:flex;justify-content:space-between;margin-top:18px;opacity:.9"><span>🔦 Flashlight</span><span>📷 Camera</span></div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen">
+<div class="date-row"><div><p id="homeDate">Thu, 3 Dec</p><h2>Hello Joseph 👋<br>Everything is Tanaka.</h2></div><div style="text-align:right;font-size:22px">☀️<br><span style="font-size:12px">24°C</span></div></div>
+
+<div class="hero"><div class="ai-orb">✨</div><div><b>Tanaka AI is listening...</b><p id="aiPreview">Ask me anything. I remember you, your files, your chats.</p></div><div style="font-size:22px;cursor:pointer" onclick="openApp('ai')">→</div></div>
+
+<div class="widget-grid">
+<div class="widget w1"><span>⚡ 5G SPEED • LIVE</span><b id="speed">941 Mbps</b><p>Ping 5ms • Safaricom • Nairobi</p></div>
+<div class="widget w2"><span>🔋 BATTERY</span><b>87% • 6h left</b><p>AI Saver ON • Healthy</p></div>
+<div class="widget w3"><span>💸 TANAKA PAY</span><b>KES 12,450</b><p>+2,000 from Mum • Today</p></div>
+<div class="widget w4"><span>🧠 CPU • TURBO</span><b id="cpu">98%</b><p>12 Cores • 16GB RAM</p></div>
+<div class="widget wide"><div><span>📅 TODAY</span><b style="font-size:16px">UoN Exam • 2:00 PM</b><p>Hall 3 • Bring ID</p></div><div style="background:#fff;color:#000;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:700">View →</div></div>
+</div>
+
+<div class="music-bar"><img src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=200"><div style="flex:1"><b style="font-size:13px">Bien - Inauma</b><p style="font-size:11px;opacity:.8">▶️ Playing • Tanaka Music • 5G</p></div><div class="play" onclick="toast('⏭️ Next Song')">⏭️</div><div class="play" onclick="toast('⏸️ Paused')">⏸️</div></div>
+
+<div class="apps-label"><h3>Your Apps</h3><span onclick="openApp('store')">See All →</span></div>
+<div class="apps" id="appsGrid"></div>
+</div>
+
+<div class="dock">
+<div style="background:#22c55e" onclick="openApp('phone')">📞</div>
+<div style="background:#2563eb" onclick="openApp('messages')">💬</div>
+<div style="background:linear-gradient(135deg,#7c3aed,#ec4899)" onclick="openApp('ai')">🤖</div>
+<div style="background:#f59e0b" onclick="openApp('camera')">📷</div>
+<div style="background:#111827" onclick="openApp('settings')">⚙️</div>
+</div>
+
+<div id="win" class="win"><div class="win-head"><b id="winTitle">App</b><button onclick="closeApp()">✕ Close</button></div><div class="win-body" id="winBody"></div></div>
+<div id="toast" class="toast"></div>
+</div>
+
+<script>
+let apps=[
+{id:'ai',name:'Tanaka AI',icon:'🤖',color:'linear-gradient(135deg,#7c3aed,#ec4899)',badge:'3'},
+{id:'scam',name:'Scam Shield',icon:'🛡️',color:'#ef4444',badge:'!'},
+{id:'pay',name:'Tanaka Pay',icon:'💸',color:'#22c55e'},
+{id:'learn',name:'Learn',icon:'🎓',color:'#f59e0b'},
+{id:'files',name:'Files',icon:'📁',color:'#f97316'},
+{id:'terminal',name:'Terminal',icon:'💻',color:'#111827'},
+{id:'camera',name:'Camera',icon:'📷',color:'#06b6d4'},
+{id:'gallery',name:'Gallery',icon:'🖼️',color:'#8b5cf6'},
+{id:'messages',name:'Messages',icon:'💬',color:'#2563eb',badge:'2'},
+{id:'music',name:'Music',icon:'🎵',color:'#ec4899'},
+{id:'calc',name:'Calculator',icon:'🧮',color:'#0f172a'},
+{id:'notes',name:'Notes',icon:'📝',color:'#eab308'},
+{id:'browser',name:'Browser',icon:'🌐',color:'#0ea5e9'},
+{id:'weather',name:'Weather',icon:'🌤️',color:'#0ea5e9'},
+{id:'settings',name:'Settings',icon:'⚙️',color:'#64748b'},
+{id:'store',name:'App Store',icon:'🛍️',color:'#2563eb'},
+];
+let g=document.getElementById('appsGrid');
+apps.forEach(a=>{
+  let d=document.createElement('div'); d.className='app'; d.onclick=()=>openApp(a.id);
+  d.innerHTML=`<div class="app-wrap"><div class="app-icon" style="background:${a.color}">${a.icon}</div>${a.badge?`<span class="badge">${a.badge}</span>`:''}</div><span>${a.name}</span>`; g.appendChild(d);
+});
+function toast(m){ let t=document.getElementById('toast'); t.innerText=m; t.style.display='block'; setTimeout(()=>t.style.display='none',2500); }
+function toggleCC(){ document.getElementById('cc').classList.toggle('open'); }
+function toggleCCItem(el){ el.classList.toggle('on'); toast(el.innerText.split('\n')[0]+' toggled'); }
+function unlock(){ document.getElementById('lock').classList.remove('active'); document.getElementById('home').classList.add('active'); toast('✅ Welcome Joseph • Tanaka OS Furnished'); }
+function closeApp(){ document.getElementById('win').classList.remove('open'); }
+function openApp(id){
+  let w=document.getElementById('win'); w.classList.add('open');
+  let t=document.getElementById('winTitle'); let b=document.getElementById('winBody');
+  if(id=='ai'){ t.innerText='✨ Tanaka AI • Furnished'; b.innerHTML=`<div id="aiChat"><div class="msg a">Hello Joseph! 👋 I'm Tanaka AI. Furnished, fast, and I remember you. What do you want?</div></div><input id="aiIn" placeholder="Ask Tanaka..."><button class="btn" onclick="askAI()">SEND →</button>`; }
+  else if(id=='scam'){ t.innerText='🛡️ Scam Shield'; b.innerHTML=`<div class="wcard"><b>Paste Message</b><textarea id="scamIn" placeholder="You won $5000..."></textarea><button class="btn" style="background:#ef4444" onclick="checkScam()">ANALYZE</button><div id="scamRes"></div></div>`; }
+  else if(id=='pay'){ t.innerText='💸 Tanaka Pay'; b.innerHTML=`<div class="wcard"><b>Balance</b><p style="font-size:24px;color:#111"><b>KES 12,450</b></p></div><input placeholder="0712..."><input placeholder="Amount"><button class="btn" style="background:#22c55e" onclick="toast('✅ Sent!')">SEND →</button>`; }
+  else if(id=='camera'){ t.innerText='📷 Camera'; b.innerHTML=`<video id="cam" autoplay playsinline style="width:100%;height:220px;background:#000;border-radius:14px"></video><button class="btn" onclick="startCam()">OPEN REAL CAMERA</button><button class="btn" style="background:#111" onclick="toast('📸 Saved!')">📸 CAPTURE</button>`; }
+  else if(id=='messages'){ t.innerText='💬 Messages'; b.innerHTML=`<div class="wcard"><b>Mum ❤️</b><p>Umekula? Come home early.</p></div><div class="wcard"><b>Safaricom</b><p>Bundle 80% used.</p></div><input placeholder="Type..."><button class="btn" onclick="toast('✅ Sent')">SEND</button>`; }
+  else if(id=='settings'){ t.innerText='⚙️ Settings'; b.innerHTML=`<div class="wcard"><b>About Phone</b><p>Tanaka OS 2.5 Furnished • 16GB RAM • 256GB • Nairobi</p></div><div class="wcard"><b>Wallpaper</b><p>Furnished Gradient + Mountain</p></div><button class="btn" onclick="toast('✅ Updated to 2.5')">CHECK UPDATE</button>`; }
+  else if(id=='terminal'){ t.innerText='💻 Terminal'; b.innerHTML=`<div style="background:#000;color:#22c55e;padding:12px;border-radius:12px;font-family:monospace;font-size:12px" id="term">tanaka@os:~$ Furnished Kernel Loaded<br>tanaka@os:~$ type help</div><input id="termIn" placeholder="help, ls, whoami" onkeypress="if(event.key==='Enter')runTerm()">`; }
+  else { t.innerText=id.toUpperCase(); b.innerHTML=`<div class="wcard"><b>${id} App</b><p>Furnished App - Running on Tanaka OS 2.5. Beautiful, fast, smooth.</p><button class="btn" onclick="toast('✅ ${id} is running!')">LAUNCH</button></div>`; }
+}
+function askAI(){ let v=document.getElementById('aiIn').value; if(!v) return; let c=document.getElementById('aiChat'); c.innerHTML+=`<div class="msg u">${v}</div><div class="msg a">Tanaka: Sawa! About "<b>${v}</b>" - Yes, you can do it. Break it into steps, start today! 🔥</div>`; document.getElementById('aiIn').value=''; document.getElementById('aiPreview').innerText='Tanaka: '+v.slice(0,30)+'...'; }
+function checkScam(){ let t=document.getElementById('scamIn').value.toLowerCase(); let s=(t.includes('won')||t.includes('pay')||t.includes('fee'))?98:10; document.getElementById('scamRes').innerHTML=`<div class="wcard" style="background:${s>50?'#fee2e2':'#dcfce7'}"><b>${s>50?'🔴 '+s+'/100 SCAM':'🟢 '+s+'/100 SAFE'}</b></div>`; }
+async function startCam(){ try{ let st=await navigator.mediaDevices.getUserMedia({video:true}); document.getElementById('cam').srcObject=st; toast('📷 Camera ON'); }catch(e){ toast('Allow camera permission'); } }
+function runTerm(){ let inp=document.getElementById('termIn'); let cmd=inp.value.toLowerCase(); let term=document.getElementById('term'); let out=cmd=='help'?'Commands: help, ls, whoami, neofetch':cmd=='whoami'?'joseph@tanaka-os':cmd=='ls'?'CV.pdf  Notes.zip  Music.mp3':cmd=='neofetch'?'Tanaka OS 2.5 Furnished\nKernel 2.5\nRAM 16GB':'Command: '+cmd+' executed ✅'; term.innerHTML+=`<br>tanaka@os:~$ ${cmd}<br>${out}`; inp.value=''; }
+setInterval(()=>{ let n=new Date(); let h=String(n.getHours()).padStart(2,'0'); let m=String(n.getMinutes()).padStart(2,'0'); document.getElementById('clock').innerText=h+':'+m; document.getElementById('lockTime').innerText=h+':'+m; document.getElementById('speed').innerText=(880+Math.floor(Math.random()*120))+' Mbps'; document.getElementById('cpu').innerText=(90+Math.floor(Math.random()*9))+'%'; },3000);
+</script>
+</body>
+                                                                                                                            </html>
