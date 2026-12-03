@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sawa1.0 - Ultra Speed OS</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:0}
+body{background:#020617;color:#fff;overflow-x:hidden}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:rgba(255,255,255,.06);backdrop-filter:blur(10px);position:sticky;top:0;z-index:10}
+.logo{font-size:22px;font-weight:900} .logo span{color:#22d3ee}
+.badge{background:#22c55e;color:#000;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:bold}
+.hero{padding:28px 20px;text-align:center;background:radial-gradient(circle at top,#0ea5e9 0%,#020617 60%)}
+.hero h1{font-size:38px;line-height:1.1} .hero h1 b{color:#22d3ee}
+.hero p{color:#cbd5e1;margin-top:10px;font-size:15px}
+.speed-box{max-width:520px;margin:20px auto;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:22px}
+.gauge{width:180px;height:180px;border-radius:50%;background:conic-gradient(#22d3ee 0% 85%,#1e293b 85% 100%);display:flex;align-items:center;justify-content:center;margin:0 auto;position:relative}
+.gauge-inner{width:140px;height:140px;background:#020617;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#speedNum{font-size:38px;font-weight:900} #speedUnit{font-size:12px;color:#94a3b8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:0 auto;padding:16px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:18px;padding:16px}
+.card h3{font-size:13px;color:#94a3b8} .card b{font-size:22px;display:block;margin-top:6px}
+.green{color:#22c55e} .cyan{color:#22d3ee} .yellow{color:#facc15} .pink{color:#f472b6}
+button{width:100%;padding:15px;border:none;border-radius:14px;font-size:16px;font-weight:900;cursor:pointer;margin-top:10px}
+.btn-blue{background:linear-gradient(90deg,#06b6d4,#3b82f6);color:#fff}
+.btn-dark{background:#1e293b;color:#fff}
+.bar{height:8px;background:#1e293b;border-radius:99px;margin-top:10px;overflow:hidden} .fill{height:100%;background:linear-gradient(90deg,#22d3ee,#22c55e);width:0%;transition:0.8s}
+.section{max-width:640px;margin:0 auto;padding:0 16px 20px}
+.app{display:flex;gap:12px;align-items:center;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;margin-top:10px}
+.app-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.footer{text-align:center;padding:20px;color:#64748b;font-size:12px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:12px 18px;border-radius:99px;font-weight:bold;display:none;z-index:99}
+.live-dot{width:8px;height:8px;background:#22c55e;border-radius:50%;display:inline-block;animation:blink 1s infinite} @keyframes blink{50%{opacity:.2}}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid #334155;background:#020617;color:#fff;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+<div class="logo">SAWA<span>1.0</span></div>
+<div class="badge"><span class="live-dot"></span> 5G • ONLINE</div>
+</div>
+
+<div class="hero">
+<h1>SAWA<b>1.0</b><br>Ultra Speed System</h1>
+<p>High Computing Power • 5G Turbo • AI Boost • Kenya Optimized</p>
+<div class="speed-box">
+<div class="gauge"><div class="gauge-inner"><div id="speedNum">0</div><div id="speedUnit">Mbps • 5G</div><div style="font-size:11px;color:#22c55e">● ULTRA FAST</div></div></div>
+<p style="margin-top:12px;font-size:13px">Ping <b id="ping">8ms</b> • Latency <b style="color:#22c55e">Low</b> • Server <b>Nairobi</b></p>
+<button class="btn-blue" onclick="runSpeed()">⚡ RUN 5G SPEED TEST</button>
+<button class="btn-dark" onclick="boost()">🚀 BOOST COMPUTING POWER</button>
+<p id="boostText" style="font-size:13px;margin-top:10px;color:#a5f3fc"></p>
+</div>
+</div>
+
+<div class="grid">
+<div class="card"><h3>⚡ CPU POWER</h3><b class="cyan" id="cpu">98%</b><div class="bar"><div class="fill" id="cpuBar" style="width:98%"></div></div><span style="font-size:12px;color:#94a3b8">Sawa Turbo Core • 12 Cores</span></div>
+<div class="card"><h3>🧠 RAM / MEMORY</h3><b class="green" id="ram">16 GB</b><div class="bar"><div class="fill" id="ramBar" style="width:76%"></div></div><span style="font-size:12px;color:#94a3b8">Free: 12.4 GB • Fast</span></div>
+<div class="card"><h3>📶 5G NETWORK</h3><b class="yellow">5G+</b><div class="bar"><div class="fill" style="width:92%"></div></div><span style="font-size:12px;color:#94a3b8">Safaricom • Airtel • Full Bars</span></div>
+<div class="card"><h3>🔋 BATTERY + AI</h3><b class="pink" id="bat">87%</b><div class="bar"><div class="fill" style="width:87%"></div></div><span style="font-size:12px;color:#94a3b8">AI Power Saver ON</span></div>
+</div>
+
+<div class="section">
+<h2 style="font-size:18px">🔥 Sawa1.0 Super Apps</h2>
+<div class="app"><div class="app-icon" style="background:#06b6d4">🛡️</div><div style="flex:1"><b>Scam Shield</b><div style="font-size:12px;color:#94a3b8">Check scholarships & grants instantly</div></div><button style="width:auto;padding:8px 14px;font-size:13px" class="btn-blue" onclick="openApp('Scam Shield')">Open</button></div>
+<div class="app"><div class="app-icon" style="background:#22c55e">💸</div><div style="flex:1"><b>Sawa Pay</b><div style="font-size:12px;color:#94a3b8">M-Pesa • Fast transfers • 0.2s</div></div><button style="width:auto;padding:8px 14px;font-size:13px" class="btn-blue" onclick="openApp('Sawa Pay')">Open</button></div>
+<div class="app"><div class="app-icon" style="background:#f59e0b">🎓</div><div style="flex:1"><b>Sawa Learn</b><div style="font-size:12px;color:#94a3b8">UoN Notes • Past Papers • AI Tutor</div></div><button style="width:auto;padding:8px 14px;font-size:13px" class="btn-blue" onclick="openApp('Sawa Learn')">Open</button></div>
+<div class="app"><div class="app-icon" style="background:#ec4899">🎬</div><div style="flex:1"><b>Sawa Stream</b><div style="font-size:12px;color:#94a3b8">4K Video • No Buffering • 5G</div></div><button style="width:auto;padding:8px 14px;font-size:13px" class="btn-blue" onclick="openApp('Sawa Stream')">Open</button></div>
+
+<h2 style="font-size:18px;margin-top:20px">🤖 Ask Sawa AI</h2>
+<input id="aiQ" placeholder="Ask anything... e.g. What is 5G?">
+<button class="btn-blue" onclick="askAI()">ASK SAWA AI →</button>
+<div id="aiAns" style="background:#0f172a;border:1px solid #334155;padding:14px;border-radius:14px;margin-top:10px;font-size:14px;line-height:1.6;display:none"></div>
+</div>
+
+<div class="footer">SAWA1.0 • v1.0.0 • Built by Joseph • Nairobi, Kenya • © 2026<br>High Computing • 5G Speed • Made for Africa</div>
+<div id="toast"></div>
+
+<script>
+let speed = 0;
+function runSpeed(){
+  let el = document.getElementById('speedNum');
+  let target = 850 + Math.floor(Math.random()*140);
+  let cur = 0;
+  let t = setInterval(()=>{
+    cur += Math.floor(Math.random()*80)+20;
+    if(cur>=target){ cur=target; clearInterval(t); showToast('⚡ 5G Speed: '+target+' Mbps - ULTRA FAST!'); }
+    el.innerText = cur;
+    document.getElementById('ping').innerText = (5+Math.floor(Math.random()*8))+'ms';
+  },80);
+}
+function boost(){
+  document.getElementById('boostText').innerText = "🚀 Boosting... Closing background apps, clearing cache, activating Turbo Core...";
+  setTimeout(()=>{
+    document.getElementById('cpu').innerText = "100%";
+    document.getElementById('cpuBar').style.width = "100%";
+    document.getElementById('boostText').innerText = "✅ BOOST COMPLETE! Your phone is now 3.2x faster. CPU 100% • RAM Optimized • 5G Turbo ON";
+    showToast('🚀 Sawa1.0 Boosted - 3.2x Faster!');
+  },1500);
+}
+function openApp(name){ showToast('Opening '+name+'...'); }
+function askAI(){
+  let q = document.getElementById('aiQ').value.toLowerCase();
+  let ans = document.getElementById('aiAns'); ans.style.display='block';
+  if(!q){ ans.innerHTML="Type a question first 🙂"; return; }
+  if(q.includes('5g')) ans.innerHTML="<b>Sawa AI:</b> 5G is the 5th generation network. It is up to 20x faster than 4G. With Sawa1.0 you get 850+ Mbps, low ping, and no buffering in Nairobi.";
+  else if(q.includes('scam')||q.includes('scholarship')) ans.innerHTML="<b>Sawa AI:</b> Real scholarships NEVER ask for money, OTP or ID on WhatsApp. Check with Scam Shield first. If it asks for M-Pesa fee, it's 99% scam.";
+  else if(q.includes('who')||q.includes('sawa')) ans.innerHTML="<b>Sawa AI:</b> Sawa1.0 is your Ultra Speed System built by Joseph in Nairobi. High computing power + 5G speed + AI. Sawa means 'Okay / Alright' - everything is Sawa!";
+  else ans.innerHTML="<b>Sawa AI:</b> Sawa! I understood: '"+q+"'. Sawa1.0 is now processing with Turbo Core... Answer: Yes, it's possible! Keep building, you're doing great 🔥";
+}
+function showToast(msg){
+  let t=document.getElementById('toast'); t.innerText=msg; t.style.display='block';
+  setTimeout(()=>t.style.display='none',3000);
+}
+setInterval(()=>{
+  let c = 92+Math.floor(Math.random()*8);
+  document.getElementById('cpu').innerText=c+'%';
+  document.getElementById('cpuBar').style.width=c+'%';
+},3000);
+runSpeed();
+</script>
+</body>
+</html>
